@@ -1,0 +1,12 @@
+# Ignore heavy dependencies
+node_modules/
+dist/
+build/
+
+# Ignore local secrets
+.env
+*.log
+
+# Ignore Git history (Docker doesn't need it inside the container)
+.git
+.gitignore

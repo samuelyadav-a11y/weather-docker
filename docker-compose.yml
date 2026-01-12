@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # 1. The PHP Web Server (Your Laravel App)
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: weather-app
+    # ADD THESE TWO LINES:
+    dns:
+      - 8.8.8.8
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    ports:
+      - "8000:8000"
+    depends_on:
+      - redis
+
+  # 2. Redis (The Queue Storage)
+  redis:
+    image: redis:alpine
+    container_name: weather-redis
+    restart: unless-stopped
+
+  # 3. Horizon (The Queue Worker)
+  # It uses the same PHP image as 'app' but runs 'php artisan horizon' instead
+  horizon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: weather-horizon
+    restart: unless-stopped
+    working_dir: /var/www
+    volumes:
+      - .:/var/www
+    command: php artisan horizon
+    depends_on:
+      - redis
